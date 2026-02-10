@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.n8n
+.venv/
+venv/
+dist/
+build/
+*.sqlite3
+.DS_Store
+data/*.json
+data/attack_index.json

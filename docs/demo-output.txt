@@ -1,0 +1,34 @@
+==> Using API_URL=http://127.0.0.1:8001
+==> Creating demo tickets
+
+==> Similar tickets for ticket 5
+{
+    "detail": "Pinecone is not configured. Set PINECONE_API_KEY and PINECONE_INDEX in .env"
+}
+
+==> MITRE enrichment for ticket 5
+{
+    "ticket_id": 5,
+    "iocs": {
+        "ips": [],
+        "hashes": [],
+        "domains": []
+    },
+    "mitre": [
+        {
+            "technique_id": "T1078",
+            "name": "Valid Accounts",
+            "tactics": [
+                "Defense Evasion",
+                "Initial Access",
+                "Persistence",
+                "Privilege Escalation"
+            ],
+            "url": "https://attack.mitre.org/techniques/T1078/",
+            "confidence": "medium",
+            "rationale": "Windows Event ID 4672 / privileged logon indicator suggests use of valid privileged accounts."
+        }
+    ]
+}
+
+Tip: if you see 501, set Pinecone env vars in .env (see README).

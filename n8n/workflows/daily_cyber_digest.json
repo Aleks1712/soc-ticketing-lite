@@ -1,0 +1,73 @@
+{
+  "name": "Daily Cyber News Digest → SOC Ticket (MVP)",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "node-manual-trigger",
+      "position": [240, 160],
+      "parameters": {}
+    },
+    {
+      "name": "Cron",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "id": "node-cron-daily",
+      "position": [240, 300],
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            { "mode": "everyDay", "hour": 8, "minute": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "name": "RSS Feed Read",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "id": "node-rss-read",
+      "position": [460, 300],
+      "parameters": {
+        "url": "https://feeds.feedburner.com/TheHackersNews"
+      }
+    },
+    {
+      "name": "Build Digest (Function)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "id": "node-build-digest",
+      "position": [700, 300],
+      "parameters": {
+        "functionCode": "const topN = 10;\n\nconst items = $items();\nitems.sort((a,b) => {\n  const da = new Date(a.json.pubDate || a.json.isoDate || 0).getTime();\n  const db = new Date(b.json.pubDate || b.json.isoDate || 0).getTime();\n  return db - da;\n});\n\nconst selected = items.slice(0, topN);\nconst lines = selected.map((it, i) => {\n  const title = it.json.title || '(no title)';\n  const link = it.json.link || it.json.url || '';\n  return `${i+1}. ${title}\\n   ${link}`;\n});\n\nconst today = new Date().toISOString().slice(0,10);\nconst md = `# Daily cyber news digest (${today})\\n\\n` + lines.join('\\n\\n') + '\\n';\n\nreturn [{ json: {\n  digest_date: today,\n  ticket_payload: {\n    title: `Daily cyber news digest (${today})`,\n    description: md,\n    severity: 'low',\n    source: 'manual'\n  }\n}}];\n"
+      }
+    },
+    {
+      "name": "Create Ticket (SOC API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "id": "node-create-ticket",
+      "position": [940, 300],
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://host.docker.internal:8001/tickets",
+        "options": {},
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ $json.ticket_payload }}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "RSS Feed Read", "type": "main", "index": 0 }]] },
+    "Cron": { "main": [[{ "node": "RSS Feed Read", "type": "main", "index": 0 }]] },
+    "RSS Feed Read": { "main": [[{ "node": "Build Digest (Function)", "type": "main", "index": 0 }]] },
+    "Build Digest (Function)": { "main": [[{ "node": "Create Ticket (SOC API)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Oslo"
+  }
+}
+

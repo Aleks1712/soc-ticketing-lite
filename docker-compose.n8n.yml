@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      # Bind to localhost only (safer for local dev / portfolio projects)
+      - "127.0.0.1:5678:5678"
+    env_file:
+      # Do NOT commit this file (secrets live here)
+      - .env.n8n
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_EDITOR_BASE_URL=http://localhost:5678
+      - GENERIC_TIMEZONE=Europe/Oslo
+      # Allow $env usage inside Code/Function nodes (some setups default to true)
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+
+      # Workflow env vars
+      # Point this to your running FastAPI (Mac: host.docker.internal works from Docker)
+      - SOC_API_URL=http://host.docker.internal:8001
+      # Default RSS (you can add more feeds inside the workflow)
+      - CYBER_RSS_URL=https://feeds.feedburner.com/TheHackersNews
+      # How many items to include in the daily digest
+      - DIGEST_TOP_N=10
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Keep workflow exports + outputs in the repo
+      - ./n8n:/workspace/n8n
+      - ./docs:/workspace/docs
+
+volumes:
+  n8n_data:
+
